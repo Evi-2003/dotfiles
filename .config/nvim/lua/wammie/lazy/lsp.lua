@@ -1,99 +1,103 @@
 return {
-  {
-    "mason-org/mason-lspconfig.nvim",
-    opts = {
-      ensure_installed = { "ts_ls", "eslint", "jsonls", "html", "cssls" },
-    },
-    dependencies = {
-      { "mason-org/mason.nvim", opts = {} },
-      "neovim/nvim-lspconfig",
-    },
-  },
-  {
-    "WhoIsSethDaniel/mason-tool-installer.nvim",
-    dependencies = {
-      {
-        "mason-org/mason.nvim",
-        opts = {},
-      },
-    },
-    opts = {
-      ensure_installed = {
-        "prettierd",
-        "prettier",
-      },
-    },
-  },
-  {
-    "neovim/nvim-lspconfig",
-    tag = "v3.8.0",
-    pin = true,
-    cmd = { "LspInfo", "LspInstall", "LspStart" },
-    event = { "BufReadPre", "BufNewFile" },
-    dependencies = {
-      "mason-org/mason.nvim",
-      "mason-org/mason-lspconfig.nvim",
-    },
-    opts = function(_, opts)
-      local enabled_servers = {
-        ts_ls = true,
-        eslint = true,
-        jsonls = true,
-        html = true,
-        cssls = true,
-      }
+	{
+		"mason-org/mason-lspconfig.nvim",
+		opts = {
+			ensure_installed = { "ts_ls", "eslint", "jsonls", "html", "cssls", "biome" },
+		},
+		dependencies = {
+			{ "mason-org/mason.nvim", opts = {} },
+			"neovim/nvim-lspconfig",
+		},
+	},
+	{
+		"WhoIsSethDaniel/mason-tool-installer.nvim",
+		dependencies = {
+			{
+				"mason-org/mason.nvim",
+				opts = {},
+			},
+		},
+		opts = {
+			ensure_installed = {
+				"prettierd",
+				"prettier",
+			},
+		},
+	},
+	{
+		"neovim/nvim-lspconfig",
+		tag = "v3.8.0",
+		pin = true,
+		cmd = { "LspInfo", "LspInstall", "LspStart" },
+		event = { "BufReadPre", "BufNewFile" },
+		dependencies = {
+			"mason-org/mason.nvim",
+			"mason-org/mason-lspconfig.nvim",
+		},
+		opts = function(_, opts)
+			local enabled_servers = {
+				ts_ls = true,
+				eslint = true,
+				jsonls = true,
+				html = true,
+				cssls = true,
+				biome = true,
+			}
 
-      opts.servers = opts.servers or {}
-      local mappings = require("mason-lspconfig.mappings").get_mason_map()
-      for server in pairs(mappings.lspconfig_to_package) do
-        if not enabled_servers[server] then
-          opts.servers[server] = { enabled = false }
-        end
-      end
+			opts.servers = opts.servers or {}
+			local mappings = require("mason-lspconfig.mappings").get_mason_map()
+			for server in pairs(mappings.lspconfig_to_package) do
+				if not enabled_servers[server] then
+					opts.servers[server] = { enabled = false }
+				end
+			end
 
-      return opts
-    end,
-  },
-  {
-    "stevearc/conform.nvim",
-    event = { "BufWritePre" },
-    cmd = { "ConformInfo" },
-    keys = {
-      {
-        "<leader>f",
-        function()
-          require("conform").format({
-            async = true,
-            lsp_format = "never",
-          })
-        end,
-        mode = "",
-        desc = "Format",
-      },
-    },
-    opts = {
-      formatters_by_ft = {
-        javascript = { "prettierd", "prettier", stop_after_first = true },
-        javascriptreact = { "prettierd", "prettier", stop_after_first = true },
-        typescript = { "prettierd", "prettier", stop_after_first = true },
-        typescriptreact = { "prettierd", "prettier", stop_after_first = true },
+			return opts
+		end,
+	},
+	{
+		"stevearc/conform.nvim",
+		event = { "BufWritePre" },
+		cmd = { "ConformInfo" },
+		keys = {
+			{
+				"<leader>f",
+				function()
+					require("conform").format({
+						async = true,
+						lsp_format = "never",
+					})
+				end,
+				mode = "",
+				desc = "Format",
+			},
+		},
+		opts = {
+			formatters_by_ft = {
+				lua = { "stylua" },
+				javascript = { "biome", "biome-organize-imports" },
+				javascriptreact = { "biome", "biome-organize-imports" },
+				typescript = { "biome", "biome-organize-imports" },
+				typescriptreact = { "biome", "biome-organize-imports" },
+				go = { "goimports", "gofmt" },
+				rust = { "rustfmt" },
 
-        json = { "prettierd", "prettier", stop_after_first = true },
-        jsonc = { "prettierd", "prettier", stop_after_first = true },
+				json = { "biome" },
+				jsonc = { "prettierd", "prettier", stop_after_first = true },
 
-        css = { "prettierd", "prettier", stop_after_first = true },
-        scss = { "prettierd", "prettier", stop_after_first = true },
-        html = { "prettierd", "prettier", stop_after_first = true },
+				css = { "prettierd", "prettier", stop_after_first = true },
+				scss = { "prettierd", "prettier", stop_after_first = true },
+				html = { "prettierd", "prettier", stop_after_first = true },
 
-        markdown = { "prettierd", "prettier", stop_after_first = true },
-      },
-      default_format_opts = {
-        lsp_format = "never",
-      },
-    },
-  },
-  {
-    "gpanders/editorconfig.nvim",
-    event = "VeryLazy",
-  },
+				markdown = { "prettierd", "prettier", stop_after_first = true },
+			},
+			default_format_opts = {
+				lsp_format = "never",
+			},
+		},
+	},
+	{
+		"gpanders/editorconfig.nvim",
+		event = "VeryLazy",
+	},
 }
